@@ -10,7 +10,7 @@ import { animate, stagger } from "motion";
 const ASSET = (id: string) => `https://wbarljqnwyapytycfglm.supabase.co/storage/v1/object/public/canvas_assets/c5b084d7-d978-4942-8775-19c92226e9c1/${id}.svg`;
 const LOGO = ASSET("7be04170-e14f-416c-860b-0a96c13fb164");
 const MARK = ASSET("409b2de1-6b00-4a67-bb3c-1c822ec6ce82");
-const PEEPS = Array.from({ length: 20 }, (_, index) => `/iranian-characters/character-${String(index + 1).padStart(2, "0")}.webp`);
+const PEEPS = Array.from({ length: 20 }, (_, index) => `/iranian-characters/character-${String(index + 1).padStart(2, "0")}.png`);
 
 export type Reach = { tag: string; tc: "caution" | "route" | "plain"; signal: string; lab: string; line: string; rtag: string; rc: "caution" | "route" | "plain"; reply: string };
 
@@ -76,7 +76,8 @@ const CSS = `
 .rch .caret{width:1.5px;height:14px;margin-left:-6px;background:var(--route);animation:rch-blink 1s steps(1) infinite}
 @keyframes rch-blink{50%{opacity:0}}
 .rch .crowd{position:absolute;z-index:2;left:0;right:0;top:540px;height:360px;pointer-events:none}
-.rch .pw{position:absolute;left:0}
+.rch .pw{position:absolute;left:0;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.rch .pw:focus-visible{outline:2px solid var(--route);outline-offset:-4px;border-radius:12px}
 .rch .pe{width:100%;height:100%;will-change:transform;transform-origin:50% 88%}
 .rch .hp{position:relative;width:100%;height:100%}
 .rch .pw img{display:block;width:100%;height:100%;transition:filter .45s,transform .5s cubic-bezier(.3,1.6,.5,1)}
@@ -109,7 +110,7 @@ export function ColdEmailCrowdHero({ brand = "Reachable", data = DEFAULT_DATA, c
   useEffect(() => {
     const root = ref.current!;
     const $ = (s: string) => root.querySelector(s) as HTMLElement;
-    const frozen = !!navigator.webdriver || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frozen = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const A: typeof animate | null = frozen ? null : animate;
     let seed = frozen ? 11 : (Math.random() * 1e9) | 0;
     const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -127,20 +128,22 @@ export function ColdEmailCrowdHero({ brand = "Reachable", data = DEFAULT_DATA, c
 
     /* the crowd: people nobody has a reason to email stay faded; farther away = lighter */
     const crowd = $(".crowd"), P: any[] = [];
+    let nextDirection = rnd() < 0.5 ? 1 : -1;
     crowd.innerHTML = "";
     const fade = (p: any) => `blur(${Math.max(0, (74 - p.t) * 0.045).toFixed(2)}px) contrast(${(0.36 + 0.3 * p.depth).toFixed(2)}) brightness(${(1 / (0.68 + 0.15 * p.depth)).toFixed(2)})`;
     function place(p: any, anywhere: boolean) {
       p.t = 31 + rnd() * 54; p.depth = (p.t - 31) / 54; p.w = 146 + (p.t - 31.8) * 2.62; p.h = p.w * 1.35;
-      p.dir = rnd() < 0.5 ? 1 : -1; p.speed = 108 / (12 + rnd() * 26); p.x = anywhere ? -4 + rnd() * 108 : p.dir > 0 ? -10 : 110;
+      p.dir = nextDirection; nextDirection *= -1; p.speed = 108 / (12 + rnd() * 26); p.x = anywhere ? -4 + rnd() * 108 : p.dir > 0 ? -10 : 110;
       p.v = 1; p.state = "walk"; p.reached = false; p.ph = rnd() * 6.283; p.f = 1.5 + p.speed * 0.22; p.bob = 0; p.px = (p.x / 100) * W;
-      p.el.className = "pw"; p.el.style.cssText = `top:${p.t.toFixed(2)}%;width:${p.w.toFixed(1)}px;height:${p.h.toFixed(1)}px;z-index:${p.t | 0}`;
+      p.el.className = "pw"; p.el.setAttribute("aria-pressed", "false"); p.el.setAttribute("aria-label", "آدمک راه‌رونده؛ برای فراری‌دادن کلیک کنید"); p.el.style.cssText = `top:${((BH * p.t) / 100 - p.h / 2).toFixed(1)}px;left:${(p.px - p.w / 2).toFixed(1)}px;width:${p.w.toFixed(1)}px;height:${p.h.toFixed(1)}px;z-index:${p.t | 0}`;
       p.img.src = PEEPS[(rnd() * PEEPS.length) | 0]; p.img.style.filter = fade(p); p.img.style.transform = `scaleX(${p.dir})`;
     }
     for (let i = 0; i < 42; i++) {
       const el = document.createElement("div");
-      el.innerHTML = '<div class="pe"><div class="hp"><img alt="" draggable="false" decoding="async"><i class="ok"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div></div>';
+      el.innerHTML = '<div class="pe"><div class="hp"><img alt="" draggable="false" decoding="async"><i class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div></div>';
       crowd.appendChild(el);
       const p = { el, pe: el.firstChild as HTMLElement, hp: el.firstChild!.firstChild as HTMLElement, img: el.querySelector("img")! };
+      el.setAttribute("role", "button"); el.setAttribute("tabindex", "0");
       place(p, true); P.push(p);
     }
     const head = (p: any) => [p.px, TOP + (BH * p.t) / 100 - p.h / 2 + p.h * 0.3 + p.bob];
@@ -156,6 +159,25 @@ export function ColdEmailCrowdHero({ brand = "Reachable", data = DEFAULT_DATA, c
       if (A) A(el, { scale: on ? [0, 1] : [1, 0], opacity: on ? [0, 1] : [1, 0] }, on ? { type: "spring", stiffness: 420, damping: 22 } : { duration: 0.2 });
       else { el.style.transform = `scale(${on ? 1 : 0})`; el.style.opacity = on ? "1" : "0"; }
     };
+    const panic = (p: any, clientX?: number) => {
+      if (p.state === "panic") return;
+      const active = S.find((s) => s.p === p);
+      if (active) {
+        active.p = null; pop(active.box, false);
+        if (comp?.d === active.d) { pop(cbox, false); comp = null; }
+      }
+      const rect = p.el.getBoundingClientRect();
+      p.dir = clientX === undefined ? -p.dir : clientX < rect.left + rect.width / 2 ? 1 : -1;
+      p.state = "panic"; p.el.setAttribute("aria-pressed", "true"); p.el.setAttribute("aria-label", "آدمک در حال فرار است");
+      p.img.style.transform = `scaleX(${p.dir})`; p.f *= 2.1;
+    };
+    P.forEach((p) => {
+      p.el.addEventListener("click", (event: MouseEvent) => panic(p, event.clientX));
+      p.el.addEventListener("keydown", (event: KeyboardEvent) => {
+        const key = event.key;
+        if (key === "Enter" || key === " ") { event.preventDefault(); panic(p); }
+      });
+    });
     const flip = (s: any) => {
       const d = s.d, set = () => { s.box.className = "tbox reply"; s.box.innerHTML = `<span class="tg ${d.rc}">${d.rtag}</span>“${d.reply}”`; };
       if (A) A(s.box, { rotateX: [0, 90] }, { duration: 0.14, ease: "easeIn" }).then(() => { set(); A(s.box, { rotateX: [-90, 0] }, { type: "spring", stiffness: 480, damping: 20 }); });
@@ -226,10 +248,14 @@ export function ColdEmailCrowdHero({ brand = "Reachable", data = DEFAULT_DATA, c
     function tick(now: number, dt: number, draw: boolean) {
       mx += (tmx - mx) * Math.min(1, dt * 4);
       for (const p of P) {
-        const tv = p.state === "walk" ? 1 : p.state === "locked" ? 0.45 : 0; p.v += (tv - p.v) * Math.min(1, dt * 5);
-        p.x += p.dir * p.speed * p.v * dt; if ((p.x > 111 || p.x < -11) && p.state === "walk") place(p, false);
-        const s = Math.sin(now * Math.PI * p.f + p.ph); p.bob = -Math.abs(s) * (1.5 + 2.5 * p.depth) * p.v; p.px = (p.x / 100) * W - mx * p.depth * W * 0.02;
-        if (draw) p.pe.style.transform = `translate3d(${(p.px - p.w / 2).toFixed(1)}px,${(-p.h / 2 + p.bob).toFixed(1)}px,0) rotate(${(s * 0.7 * p.v).toFixed(2)}deg)`;
+        const tv = p.state === "walk" || p.state === "panic" ? 1 : p.state === "locked" ? 0.45 : 0; p.v += (tv - p.v) * Math.min(1, dt * 5);
+        p.x += p.dir * p.speed * (p.state === "panic" ? 5.2 : 1) * p.v * dt; if ((p.x > 111 || p.x < -11) && (p.state === "walk" || p.state === "panic")) place(p, false);
+        const s = Math.sin(now * Math.PI * p.f + p.ph); p.bob = -Math.abs(s) * (p.state === "panic" ? 10 : 1.5 + 2.5 * p.depth) * p.v; p.px = (p.x / 100) * W - mx * p.depth * W * 0.02;
+        if (draw) {
+          p.el.style.left = `${(p.px - p.w / 2).toFixed(1)}px`;
+          p.el.style.top = `${((BH * p.t) / 100 - p.h / 2 + p.bob).toFixed(1)}px`;
+          p.pe.style.transform = `rotate(${(s * (p.state === "panic" ? 2 : 0.7) * p.v).toFixed(2)}deg)`;
+        }
       }
       if (now >= nextAt) start(now);
       if (draw) g.clearRect(0, 0, W, H);
@@ -253,7 +279,7 @@ export function ColdEmailCrowdHero({ brand = "Reachable", data = DEFAULT_DATA, c
     }
 
     let raf = 0;
-    if (frozen) { /* screenshots and reduced motion: run until an email is in the air, then hold that frame */
+    if (frozen) { /* reduced-motion users get a stable, readable frame */
       let i = 0; for (; i < 1500; i++) { tick(i / 60, 1 / 60, false); if (i > 420 && S.filter((s) => s.p).length > 1 && S.some((s) => s.p && i / 60 - s.t0 > 3.32 && i / 60 - s.t0 < 3.4)) break; }
       tick(i / 60, 0, true); $(".p1").classList.add("lit");
     } else {
@@ -292,7 +318,7 @@ export function ColdEmailCrowdHero({ brand = "Reachable", data = DEFAULT_DATA, c
         <p className="lead"><bdi>{brand}</bdi> سیگنال‌های خرید را رصد می‌کند، دربارهٔ هر شرکت تحقیق می‌کند، جمله‌ای دقیق بر اساس نشانهٔ موجود می‌نویسد و توالی ایمیل‌ها را از صندوق‌های ورودی خودتان اجرا می‌کند. همه‌چیز در یک فضای کاری، نه پنج ابزار جداگانه.</p>
         <div className="ctas"><a className="btn pri" href="#">شروع رایگان — ۱۴ روز و ۳۰۰ اعتبار</a><a className="btn" href="#">ببینید چطور کار می‌کند</a></div>
       </main>
-      <div className="crowd" aria-hidden="true" />
+      <div className="crowd" role="group" aria-label="آدمک‌های متحرک" />
       <canvas className="fx" aria-hidden="true" />
       <div className="beacon" aria-hidden="true"><div className="btile"><img src={MARK} alt="" /></div></div>
       <div className="compose" aria-hidden="true"><div className="cen"><div className="cbox"><span className="lab" /><span className="txt" /><i className="caret" /></div></div></div>
