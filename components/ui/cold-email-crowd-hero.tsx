@@ -81,9 +81,6 @@ const CSS = `
 .rch .pe{width:100%;height:100%;will-change:transform;transform-origin:50% 88%}
 .rch .hp{position:relative;width:100%;height:100%}
 .rch .pw img{display:block;width:100%;height:100%;transition:filter .45s,transform .5s cubic-bezier(.3,1.6,.5,1)}
-.rch .panic-face{position:absolute;left:50%;top:10.5%;width:25%;height:10%;opacity:0;transform:translateX(-50%) scale(.6);transform-origin:center;transition:transform .18s;pointer-events:none}
-.rch .panic-face svg{display:block;width:100%;height:100%;overflow:visible}
-.rch .pw.panicked .panic-face{opacity:1;transform:translateX(-50%) scale(1)}
 .rch .ok{position:absolute;left:64%;top:8%;width:24px;height:24px;border-radius:50%;background:var(--route);box-shadow:0 0 0 2.5px #fff,0 6px 12px -4px rgba(var(--ac),.6);display:grid;place-items:center;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
 .rch .ok svg{width:13px;height:13px}
 .rch .pw.done .ok{transform:scale(1)}
@@ -138,12 +135,12 @@ export function ColdEmailCrowdHero({ brand = "Reachable", data = DEFAULT_DATA, c
       p.t = 31 + rnd() * 54; p.depth = (p.t - 31) / 54; p.w = 146 + (p.t - 31.8) * 2.62; p.h = p.w * 1.35;
       p.dir = nextDirection; nextDirection *= -1; p.speed = 108 / (12 + rnd() * 26); p.x = anywhere ? -4 + rnd() * 108 : p.dir > 0 ? -10 : 110;
       p.v = 1; p.state = "walk"; p.reached = false; p.ph = rnd() * 6.283; p.f = 1.5 + p.speed * 0.22; p.bob = 0; p.px = (p.x / 100) * W;
-      p.el.className = "pw"; p.el.setAttribute("aria-pressed", "false"); p.el.setAttribute("aria-label", "آدمک راه‌رونده؛ برای ترساندن کلیک کنید"); p.el.style.cssText = `top:${((BH * p.t) / 100 - p.h / 2).toFixed(1)}px;left:${(p.px - p.w / 2).toFixed(1)}px;width:${p.w.toFixed(1)}px;height:${p.h.toFixed(1)}px;z-index:${p.t | 0}`;
+      p.el.className = "pw"; p.el.setAttribute("aria-pressed", "false"); p.el.setAttribute("aria-label", "آدمک راه‌رونده؛ برای فراری‌دادن کلیک کنید"); p.el.style.cssText = `top:${((BH * p.t) / 100 - p.h / 2).toFixed(1)}px;left:${(p.px - p.w / 2).toFixed(1)}px;width:${p.w.toFixed(1)}px;height:${p.h.toFixed(1)}px;z-index:${p.t | 0}`;
       p.img.src = PEEPS[(rnd() * PEEPS.length) | 0]; p.img.style.filter = fade(p); p.img.style.transform = `scaleX(${p.dir})`;
     }
     for (let i = 0; i < 42; i++) {
       const el = document.createElement("div");
-      el.innerHTML = '<div class="pe"><div class="hp"><img alt="" draggable="false" decoding="async"><span class="panic-face" aria-hidden="true"><svg viewBox="0 0 100 50" focusable="false"><path d="M22 17Q30 8 38 16M62 16Q70 8 78 17" fill="none" stroke="#292621" stroke-width="5" stroke-linecap="round"/><ellipse cx="35" cy="27" rx="6.5" ry="7.5" fill="#fff" stroke="#292621" stroke-width="4"/><ellipse cx="65" cy="27" rx="6.5" ry="7.5" fill="#fff" stroke="#292621" stroke-width="4"/><circle cx="35" cy="28" r="2.6" fill="#292621"/><circle cx="65" cy="28" r="2.6" fill="#292621"/><ellipse cx="50" cy="43" rx="6" ry="6" fill="#392b2d" stroke="#292621" stroke-width="3"/></svg></span><i class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div></div>';
+      el.innerHTML = '<div class="pe"><div class="hp"><img alt="" draggable="false" decoding="async"><i class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div></div>';
       crowd.appendChild(el);
       const p = { el, pe: el.firstChild as HTMLElement, hp: el.firstChild!.firstChild as HTMLElement, img: el.querySelector("img")! };
       el.setAttribute("role", "button"); el.setAttribute("tabindex", "0");
@@ -171,8 +168,8 @@ export function ColdEmailCrowdHero({ brand = "Reachable", data = DEFAULT_DATA, c
       }
       const rect = p.el.getBoundingClientRect();
       p.dir = clientX === undefined ? -p.dir : clientX < rect.left + rect.width / 2 ? 1 : -1;
-      p.state = "panic"; p.el.classList.add("panicked"); p.el.setAttribute("aria-pressed", "true"); p.el.setAttribute("aria-label", "آدمک مضطرب شده و در حال فرار است");
-      p.img.style.filter = "none"; p.img.style.transform = `scaleX(${p.dir})`; p.f *= 2.1;
+      p.state = "panic"; p.el.setAttribute("aria-pressed", "true"); p.el.setAttribute("aria-label", "آدمک در حال فرار است");
+      p.img.style.transform = `scaleX(${p.dir})`; p.f *= 2.1;
     };
     P.forEach((p) => {
       p.el.addEventListener("click", (event: MouseEvent) => panic(p, event.clientX));
