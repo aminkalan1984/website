@@ -172,7 +172,7 @@ export function ColdEmailCrowdHero({ brand = "Reachable", data = DEFAULT_DATA, c
       const rect = p.el.getBoundingClientRect();
       p.dir = clientX === undefined ? -p.dir : clientX < rect.left + rect.width / 2 ? 1 : -1;
       p.state = "panic"; p.el.classList.add("panicked"); p.el.setAttribute("aria-pressed", "true"); p.el.setAttribute("aria-label", "آدمک مضطرب شده و در حال فرار است");
-      p.img.style.filter = "none"; p.img.style.transform = `scaleX(${p.dir})`; p.f *= 1.8;
+      p.img.style.filter = "none"; p.img.style.transform = `scaleX(${p.dir})`; p.f *= 2.1;
     };
     P.forEach((p) => {
       p.el.addEventListener("click", (event: MouseEvent) => panic(p, event.clientX));
@@ -252,7 +252,7 @@ export function ColdEmailCrowdHero({ brand = "Reachable", data = DEFAULT_DATA, c
       mx += (tmx - mx) * Math.min(1, dt * 4);
       for (const p of P) {
         const tv = p.state === "walk" || p.state === "panic" ? 1 : p.state === "locked" ? 0.45 : 0; p.v += (tv - p.v) * Math.min(1, dt * 5);
-        p.x += p.dir * p.speed * (p.state === "panic" ? 3.8 : 1) * p.v * dt; if ((p.x > 111 || p.x < -11) && (p.state === "walk" || p.state === "panic")) place(p, false);
+        p.x += p.dir * p.speed * (p.state === "panic" ? 5.2 : 1) * p.v * dt; if ((p.x > 111 || p.x < -11) && (p.state === "walk" || p.state === "panic")) place(p, false);
         const s = Math.sin(now * Math.PI * p.f + p.ph); p.bob = -Math.abs(s) * (p.state === "panic" ? 10 : 1.5 + 2.5 * p.depth) * p.v; p.px = (p.x / 100) * W - mx * p.depth * W * 0.02;
         if (draw) {
           p.el.style.left = `${(p.px - p.w / 2).toFixed(1)}px`;
