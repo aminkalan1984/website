@@ -10,7 +10,7 @@ import { animate, stagger } from "motion";
 const ASSET = (id: string) => `https://wbarljqnwyapytycfglm.supabase.co/storage/v1/object/public/canvas_assets/c5b084d7-d978-4942-8775-19c92226e9c1/${id}.svg`;
 const LOGO = ASSET("7be04170-e14f-416c-860b-0a96c13fb164");
 const MARK = ASSET("409b2de1-6b00-4a67-bb3c-1c822ec6ce82");
-const PEEPS = Array.from({ length: 20 }, (_, index) => `/iranian-characters/character-${String(index + 1).padStart(2, "0")}.webp`);
+const PEEPS = Array.from({ length: 20 }, (_, index) => `/iranian-characters/character-${String(index + 1).padStart(2, "0")}.png`);
 
 export type Reach = { tag: string; tc: "caution" | "route" | "plain"; signal: string; lab: string; line: string; rtag: string; rc: "caution" | "route" | "plain"; reply: string };
 
